@@ -10,7 +10,7 @@ programming, Sellers' approximate search) and linear-time normalization on
 **accuracy** (precision / recall / F1 against a gold lexicon of attested spelling
 variants) and **cost** (measured runtime against asymptotic bounds).
 
-The paper is in [`paper/`](paper/) (`paper/main.pdf`); slides are in [`slides/`](slides/).
+The paper is in [`paper/`](paper/) (`paper/main.pdf`); slides are in [`slides/`](slides/) (`slides/slides.pdf`).
 
 ## Course coverage
 
