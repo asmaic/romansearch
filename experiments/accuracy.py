@@ -6,6 +6,7 @@ E1   P/R/F1 of every method on TEST.  Every method is run as the real
      algorithm over the concatenation of all 53,038 test spellings.
 E4b  sensitivity of the DP methods to k                               (TEST, reported only)
 E1b  occurrence-weighted P/R on real text (the 133,724-message corpus)
+E1c  precision vs. text size (number of distractor words)
 E8   error analysis of the main linear-time and DP methods            (TEST)
 """
 import json
@@ -354,9 +355,44 @@ def e1b(test, dev, choice, n_queries=N_TEST_QUERIES):
                                           "recall_macro", "precision_judged_micro", "unjudged_share"], summary)
 
 
+def e1c(test, choice, fractions=(0.0, 0.25, 0.5, 1.0)):
+    """Precision vs. text size: the E1 query groups (std queries) are always in the
+    text; a growing random share of the other test groups is added as distractors.
+    Whole-word criteria are scored per word (same output as the algorithms, E1)."""
+    rng = random.Random(SEED)
+    sample = sorted(rng.sample(sorted(test), N_TEST_QUERIES))
+    others = sorted(set(test) - set(sample))
+    random.Random(SEED).shuffle(others)
+    keys = {"M1-M3": lambda w: w, "M4": soundex, "M5": lambda w: normalize(w, PHONETIC),
+            "M6": lambda w: normalize(w, SKELETON)}
+    rows = []
+    for frac in fractions:
+        groups = {g: test[g] for g in sample + others[:int(frac * len(others))]}
+        vocab = [w for ws in groups.values() for w in ws]
+        buckets = {mid: defaultdict(set) for mid in keys}
+        by_len = defaultdict(list)
+        for w in vocab:
+            for mid, f in keys.items():
+                buckets[mid][f(w)].add(w)
+            by_len[len(w)].append(w)
+        res = defaultdict(list)
+        for g in sample:
+            rel = set(test[g])
+            for mid, f in keys.items():
+                res[mid].append(prf(buckets[mid][f(g)], rel))
+            k = SCHEDULES[choice["raw"]](len(g))
+            got = {w for L in range(len(g) - k, len(g) + k + 1) for w in by_len.get(L, ())
+                   if levenshtein_bounded(g, w, k) <= k}
+            res["M7"].append(prf(got, rel))
+        for mid, v in res.items():
+            rows.append((frac, len(groups), len(vocab), mid, *macro(v)))
+        print("E1c", frac, len(vocab), flush=True)
+    write_csv("e1c_text_size.csv", ["distractor_fraction", "groups", "spellings", "method", "P", "R", "F1"], rows)
+
+
 if __name__ == "__main__":
     dev, test = load_groups("dev"), load_groups("test")
-    todo = sys.argv[1:] or ["e5", "e4a", "e1", "e1b"]
+    todo = sys.argv[1:] or ["e5", "e4a", "e1", "e1b", "e1c"]
     if "e5" in todo:
         e5(dev)
     choice = e4a(dev) if "e4a" in todo else json.loads((RES / "e4a_choice.json").read_text())
@@ -364,3 +400,5 @@ if __name__ == "__main__":
         e8(e1(test, choice))
     if "e1b" in todo:
         e1b(test, dev, choice)
+    if "e1c" in todo:
+        e1c(test, choice)

@@ -1,0 +1,222 @@
+input,m,pattern,n_chars,method,seconds
+natural,3,hai,1643301,Naive,0.11470937498961575
+natural,3,hai,1643301,KMP,0.0979456249915529
+natural,3,hai,1643301,Rabin-Karp,0.24899104199721478
+natural,3,hai,1643301,Soundex+KMP,0.0967618339927867
+natural,3,hai,1643301,Phonetic+KMP,0.09431887499522418
+natural,3,hai,1643301,Phonetic+Rabin-Karp,0.23519125001621433
+natural,3,hai,1643301,Skeleton+KMP,0.06932837501517497
+natural,3,hai,1643301,Word DP,1.02996849999181
+natural,3,hai,1643301,Word DP+LF,0.5374571249994915
+natural,3,hai,1643301,Norm+Word DP,0.7601667910057586
+natural,3,hai,1643301,Sellers,1.0013687080063391
+natural,4,mein,1643301,Naive,0.10980845798621885
+natural,4,mein,1643301,KMP,0.09285479100071825
+natural,4,mein,1643301,Rabin-Karp,0.316939165990334
+natural,4,mein,1643301,Soundex+KMP,0.09445429101469927
+natural,4,mein,1643301,Phonetic+KMP,0.08930787502322346
+natural,4,mein,1643301,Phonetic+Rabin-Karp,0.2384768750052899
+natural,4,mein,1643301,Skeleton+KMP,0.06470937500125729
+natural,4,mein,1643301,Word DP,1.27660112499143
+natural,4,mein,1643301,Word DP+LF,0.7242449169862084
+natural,4,mein,1643301,Norm+Word DP,1.0130893749883398
+natural,4,mein,1643301,Sellers,1.2335987920232583
+natural,5,allah,1643301,Naive,0.12048412498552352
+natural,5,allah,1643301,KMP,0.10458245800691657
+natural,5,allah,1643301,Rabin-Karp,0.3284869170165621
+natural,5,allah,1643301,Soundex+KMP,0.09521779097849503
+natural,5,allah,1643301,Phonetic+KMP,0.09936424999614246
+natural,5,allah,1643301,Phonetic+Rabin-Karp,0.304645124997478
+natural,5,allah,1643301,Skeleton+KMP,0.0632807079819031
+natural,5,allah,1643301,Word DP,1.5438931249955203
+natural,5,allah,1643301,Word DP+LF,0.8252382079954259
+natural,5,allah,1643301,Norm+Word DP,1.2320294580131304
+natural,5,allah,1643301,Sellers,1.5038568750023842
+natural,6,person,1643301,Naive,0.10951887498958968
+natural,6,person,1643301,KMP,0.09118558300542645
+natural,6,person,1643301,Rabin-Karp,0.33332104099099524
+natural,6,person,1643301,Soundex+KMP,0.09412454199627973
+natural,6,person,1643301,Phonetic+KMP,0.08690224998281337
+natural,6,person,1643301,Phonetic+Rabin-Karp,0.32079754199367017
+natural,6,person,1643301,Skeleton+KMP,0.06337404201622121
+natural,6,person,1643301,Word DP,1.8047384160163347
+natural,6,person,1643301,Word DP+LF,0.6823765840090346
+natural,6,person,1643301,Norm+Word DP,1.7367347090039402
+natural,6,person,1643301,Sellers,1.7324794169981033
+natural,7,chahiye,1643301,Naive,0.108610833005514
+natural,7,chahiye,1643301,KMP,0.0907078750024084
+natural,7,chahiye,1643301,Rabin-Karp,0.332605000003241
+natural,7,chahiye,1643301,Soundex+KMP,0.09279366699047387
+natural,7,chahiye,1643301,Phonetic+KMP,0.08608466701116413
+natural,7,chahiye,1643301,Phonetic+Rabin-Karp,0.32119137499830686
+natural,7,chahiye,1643301,Skeleton+KMP,0.06299508301890455
+natural,7,chahiye,1643301,Word DP,2.0644792079983745
+natural,7,chahiye,1643301,Word DP+LF,0.5196514580165967
+natural,7,chahiye,1643301,Norm+Word DP,2.0102931250003166
+natural,7,chahiye,1643301,Sellers,2.0070405830047093
+natural,8,pakistan,1643301,Naive,0.11175608402118087
+natural,8,pakistan,1643301,KMP,0.09356124998885207
+natural,8,pakistan,1643301,Rabin-Karp,0.33725341700483114
+natural,8,pakistan,1643301,Soundex+KMP,0.09696754199103452
+natural,8,pakistan,1643301,Phonetic+KMP,0.08988629101077095
+natural,8,pakistan,1643301,Phonetic+Rabin-Karp,0.31629537499975413
+natural,8,pakistan,1643301,Skeleton+KMP,0.0632782079919707
+natural,8,pakistan,1643301,Word DP,2.3543669579958078
+natural,8,pakistan,1643301,Word DP+LF,0.35694079200038686
+natural,8,pakistan,1643301,Norm+Word DP,2.266408416995546
+natural,8,pakistan,1643301,Sellers,2.2450563329912256
+natural,9,pakistani,1643301,Naive,0.10929891600972041
+natural,9,pakistani,1643301,KMP,0.0939762499765493
+natural,9,pakistani,1643301,Rabin-Karp,0.3360922089777887
+natural,9,pakistani,1643301,Soundex+KMP,0.09427695799968205
+natural,9,pakistani,1643301,Phonetic+KMP,0.0878970829944592
+natural,9,pakistani,1643301,Phonetic+Rabin-Karp,0.3217773749784101
+natural,9,pakistani,1643301,Skeleton+KMP,0.06343854201259091
+natural,9,pakistani,1643301,Word DP,2.631298958993284
+natural,9,pakistani,1643301,Word DP+LF,0.23453262500697747
+natural,9,pakistani,1643301,Norm+Word DP,2.537016250018496
+natural,9,pakistani,1643301,Sellers,2.538905208988581
+natural,10,corruption,1643301,Naive,0.1075027089973446
+natural,10,corruption,1643301,KMP,0.08882579099736176
+natural,10,corruption,1643301,Rabin-Karp,0.34512120799627155
+natural,10,corruption,1643301,Soundex+KMP,0.09114470798522234
+natural,10,corruption,1643301,Phonetic+KMP,0.08518241698038764
+natural,10,corruption,1643301,Phonetic+Rabin-Karp,0.3206816249876283
+natural,10,corruption,1643301,Skeleton+KMP,0.06174595799529925
+natural,10,corruption,1643301,Word DP,2.8692373750091065
+natural,10,corruption,1643301,Word DP+LF,0.14278762499452569
+natural,10,corruption,1643301,Norm+Word DP,2.573250834015198
+natural,10,corruption,1643301,Sellers,2.7008486660197377
+natural,11,balochistan,1643301,Naive,0.11419241601834074
+natural,11,balochistan,1643301,KMP,0.09575225002481602
+natural,11,balochistan,1643301,Rabin-Karp,0.3410014169930946
+natural,11,balochistan,1643301,Soundex+KMP,0.09621795898419805
+natural,11,balochistan,1643301,Phonetic+KMP,0.09421874998952262
+natural,11,balochistan,1643301,Phonetic+Rabin-Karp,0.3330581250193063
+natural,11,balochistan,1643301,Skeleton+KMP,0.06304425001144409
+natural,11,balochistan,1643301,Word DP,3.3096186670009047
+natural,11,balochistan,1643301,Word DP+LF,0.09030612499918789
+natural,11,balochistan,1643301,Norm+Word DP,3.0732335829816293
+natural,11,balochistan,1643301,Sellers,3.0131728750129696
+natural,12,alhamdulilah,1643301,Naive,0.12015954099479131
+natural,12,alhamdulilah,1643301,KMP,0.1040232079976704
+natural,12,alhamdulilah,1643301,Rabin-Karp,0.34407529199961573
+natural,12,alhamdulilah,1643301,Soundex+KMP,0.09328395800548606
+natural,12,alhamdulilah,1643301,Phonetic+KMP,0.0985766249941662
+natural,12,alhamdulilah,1643301,Phonetic+Rabin-Karp,0.32584720800514333
+natural,12,alhamdulilah,1643301,Skeleton+KMP,0.06231483299052343
+natural,12,alhamdulilah,1643301,Word DP,3.4219315420195926
+natural,12,alhamdulilah,1643301,Word DP+LF,0.056181542022386566
+natural,12,alhamdulilah,1643301,Norm+Word DP,3.300786249979865
+natural,12,alhamdulilah,1643301,Sellers,3.2407117919938173
+natural,13,alhamdulillah,1643301,Naive,0.12026858399622142
+natural,13,alhamdulillah,1643301,KMP,0.10382499999832362
+natural,13,alhamdulillah,1643301,Rabin-Karp,0.33344933300395496
+natural,13,alhamdulillah,1643301,Soundex+KMP,0.09327220899285749
+natural,13,alhamdulillah,1643301,Phonetic+KMP,0.09797375000198372
+natural,13,alhamdulillah,1643301,Phonetic+Rabin-Karp,0.32096549999550916
+natural,13,alhamdulillah,1643301,Skeleton+KMP,0.06232704099966213
+natural,13,alhamdulillah,1643301,Word DP,3.6826055830169935
+natural,13,alhamdulillah,1643301,Word DP+LF,0.04007941699819639
+natural,13,alhamdulillah,1643301,Norm+Word DP,3.3031592089973856
+natural,13,alhamdulillah,1643301,Sellers,3.4969730410084594
+natural,14,astaghfirullah,1643301,Naive,0.11981866601854563
+natural,14,astaghfirullah,1643301,KMP,0.1032622079947032
+natural,14,astaghfirullah,1643301,Rabin-Karp,0.33348633398418315
+natural,14,astaghfirullah,1643301,Soundex+KMP,0.09342162500252016
+natural,14,astaghfirullah,1643301,Phonetic+KMP,0.09803783299867064
+natural,14,astaghfirullah,1643301,Phonetic+Rabin-Karp,0.3204480419808533
+natural,14,astaghfirullah,1643301,Skeleton+KMP,0.06232029100647196
+natural,14,astaghfirullah,1643301,Word DP,3.9520973330072593
+natural,14,astaghfirullah,1643301,Word DP+LF,0.03362733297399245
+natural,14,astaghfirullah,1643301,Norm+Word DP,3.5588559589814395
+natural,14,astaghfirullah,1643301,Sellers,3.719097084016539
+natural,15,congratulations,1643301,Naive,0.10761220901622437
+natural,15,congratulations,1643301,KMP,0.08942354199825786
+natural,15,congratulations,1643301,Rabin-Karp,0.3334507089748513
+natural,15,congratulations,1643301,Soundex+KMP,0.09129374998155981
+natural,15,congratulations,1643301,Phonetic+KMP,0.08549983298871666
+natural,15,congratulations,1643301,Phonetic+Rabin-Karp,0.3218060419894755
+natural,15,congratulations,1643301,Skeleton+KMP,0.06173712501185946
+natural,15,congratulations,1643301,Word DP,4.213340332993539
+natural,15,congratulations,1643301,Word DP+LF,0.027724833984393626
+natural,15,congratulations,1643301,Norm+Word DP,4.076809666992631
+natural,15,congratulations,1643301,Sellers,3.9551978340023197
+a^(m-1)b,3,aab,200000,Naive,0.036752125015482306
+a^(m-1)b,3,aab,200000,KMP,0.02415137499338016
+a^(m-1)b,3,aab,200000,Rabin-Karp,0.03006304200971499
+a^m,3,aaa,200000,Naive,0.04372945800423622
+a^m,3,aaa,200000,KMP,0.028555374999996275
+a^m,3,aaa,200000,Rabin-Karp,0.046231625019572675
+a^(m-1)b,4,aaab,200000,Naive,0.04988174999016337
+a^(m-1)b,4,aaab,200000,KMP,0.02373729198006913
+a^(m-1)b,4,aaab,200000,Rabin-Karp,0.03659674999653362
+a^m,4,aaaa,200000,Naive,0.05557641599443741
+a^m,4,aaaa,200000,KMP,0.02845699997851625
+a^m,4,aaaa,200000,Rabin-Karp,0.054287999984808266
+a^(m-1)b,5,aaaab,200000,Naive,0.06194837499060668
+a^(m-1)b,5,aaaab,200000,KMP,0.02398466700105928
+a^(m-1)b,5,aaaab,200000,Rabin-Karp,0.04019195900764316
+a^m,5,aaaaa,200000,Naive,0.06620758399367332
+a^m,5,aaaaa,200000,KMP,0.0284637919976376
+a^m,5,aaaaa,200000,Rabin-Karp,0.05549579201033339
+a^(m-1)b,6,aaaaab,200000,Naive,0.07409679199918173
+a^(m-1)b,6,aaaaab,200000,KMP,0.0237461669894401
+a^(m-1)b,6,aaaaab,200000,Rabin-Karp,0.03941170798498206
+a^m,6,aaaaaa,200000,Naive,0.07753029197920114
+a^m,6,aaaaaa,200000,KMP,0.02853091701399535
+a^m,6,aaaaaa,200000,Rabin-Karp,0.05584016698412597
+a^(m-1)b,7,aaaaaab,200000,Naive,0.08580220898147672
+a^(m-1)b,7,aaaaaab,200000,KMP,0.02363304200116545
+a^(m-1)b,7,aaaaaab,200000,Rabin-Karp,0.04023183399112895
+a^m,7,aaaaaaa,200000,Naive,0.08774600000469945
+a^m,7,aaaaaaa,200000,KMP,0.02866820798953995
+a^m,7,aaaaaaa,200000,Rabin-Karp,0.055736707989126444
+a^(m-1)b,8,aaaaaaab,200000,Naive,0.09787708299700171
+a^(m-1)b,8,aaaaaaab,200000,KMP,0.0236836249823682
+a^(m-1)b,8,aaaaaaab,200000,Rabin-Karp,0.040397833014139906
+a^m,8,aaaaaaaa,200000,Naive,0.09864700000616722
+a^m,8,aaaaaaaa,200000,KMP,0.028763209003955126
+a^m,8,aaaaaaaa,200000,Rabin-Karp,0.055262125009903684
+a^(m-1)b,9,aaaaaaaab,200000,Naive,0.10979370801942423
+a^(m-1)b,9,aaaaaaaab,200000,KMP,0.02367658301955089
+a^(m-1)b,9,aaaaaaaab,200000,Rabin-Karp,0.040172374981921166
+a^m,9,aaaaaaaaa,200000,Naive,0.10879379199468531
+a^m,9,aaaaaaaaa,200000,KMP,0.02858766700956039
+a^m,9,aaaaaaaaa,200000,Rabin-Karp,0.05534774999250658
+a^(m-1)b,10,aaaaaaaaab,200000,Naive,0.11208125000121072
+a^(m-1)b,10,aaaaaaaaab,200000,KMP,0.024659457994857803
+a^(m-1)b,10,aaaaaaaaab,200000,Rabin-Karp,0.04004295900813304
+a^m,10,aaaaaaaaaa,200000,Naive,0.12001437498838641
+a^m,10,aaaaaaaaaa,200000,KMP,0.028496415994595736
+a^m,10,aaaaaaaaaa,200000,Rabin-Karp,0.05537979200016707
+a^(m-1)b,11,aaaaaaaaaab,200000,Naive,0.13338604199816473
+a^(m-1)b,11,aaaaaaaaaab,200000,KMP,0.023628124996321276
+a^(m-1)b,11,aaaaaaaaaab,200000,Rabin-Karp,0.040015833015786484
+a^m,11,aaaaaaaaaaa,200000,Naive,0.12871670900494792
+a^m,11,aaaaaaaaaaa,200000,KMP,0.028805000009015203
+a^m,11,aaaaaaaaaaa,200000,Rabin-Karp,0.05872270802501589
+a^(m-1)b,12,aaaaaaaaaaab,200000,Naive,0.14479295900673606
+a^(m-1)b,12,aaaaaaaaaaab,200000,KMP,0.023688374989433214
+a^(m-1)b,12,aaaaaaaaaaab,200000,Rabin-Karp,0.040234832995338365
+a^m,12,aaaaaaaaaaaa,200000,Naive,0.14035241599776782
+a^m,12,aaaaaaaaaaaa,200000,KMP,0.028574584022862837
+a^m,12,aaaaaaaaaaaa,200000,Rabin-Karp,0.055822833004640415
+a^(m-1)b,13,aaaaaaaaaaaab,200000,Naive,0.1567529170133639
+a^(m-1)b,13,aaaaaaaaaaaab,200000,KMP,0.023607666022144258
+a^(m-1)b,13,aaaaaaaaaaaab,200000,Rabin-Karp,0.04015549999894574
+a^m,13,aaaaaaaaaaaaa,200000,Naive,0.15099041699431837
+a^m,13,aaaaaaaaaaaaa,200000,KMP,0.02847804201883264
+a^m,13,aaaaaaaaaaaaa,200000,Rabin-Karp,0.05568704201141372
+a^(m-1)b,14,aaaaaaaaaaaaab,200000,Naive,0.16835391698987223
+a^(m-1)b,14,aaaaaaaaaaaaab,200000,KMP,0.0238132500089705
+a^(m-1)b,14,aaaaaaaaaaaaab,200000,Rabin-Karp,0.04029929201351479
+a^m,14,aaaaaaaaaaaaaa,200000,Naive,0.16173645798699
+a^m,14,aaaaaaaaaaaaaa,200000,KMP,0.028660083014983684
+a^m,14,aaaaaaaaaaaaaa,200000,Rabin-Karp,0.05574937499477528
+a^(m-1)b,15,aaaaaaaaaaaaaab,200000,Naive,0.18062008402193896
+a^(m-1)b,15,aaaaaaaaaaaaaab,200000,KMP,0.023610125004779547
+a^(m-1)b,15,aaaaaaaaaaaaaab,200000,Rabin-Karp,0.040188750019297004
+a^m,15,aaaaaaaaaaaaaaa,200000,Naive,0.17232970899203792
+a^m,15,aaaaaaaaaaaaaaa,200000,KMP,0.029170583991799504
+a^m,15,aaaaaaaaaaaaaaa,200000,Rabin-Karp,0.05605641700094566

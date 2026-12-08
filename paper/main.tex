@@ -1,13 +1,13 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 \usepackage{cite}
-\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage{graphicx}
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
-\usepackage{multirow}
 \usepackage{url}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
@@ -31,9 +31,703 @@ CS-251 Design and Analysis of Algorithms, Fall 2026}
 
 \maketitle
 
-\input{sections/abstract.tex}
+\begin{abstract}
+Roman Urdu, Urdu written in the Latin alphabet, has no standard spelling:
+\emph{zindagi}, \emph{zindgi} and \emph{zindagee} are the same word. Exact string
+matching therefore misses many occurrences of a query. We compare nine search
+methods built from classical algorithms: Naive, Knuth--Morris--Pratt and
+Rabin--Karp matching, Soundex and two greedy rewrite-rule normalizers combined
+with KMP, word-level edit-distance dynamic programming, Sellers' approximate
+substring search, and a hybrid. We measure accuracy against a manually annotated
+lexicon of \NGroups{} Roman Urdu words and their attested spellings and on a
+corpus of \CorpusMsgs{} messages. We measure runtime against the asymptotic
+bounds. All design choices are made on a development split. On the held-out
+test split, exact matching reaches F1 \StdMOneMThreeFOne{} and finds
+\CorpMOneMThreeR{} of real-text occurrences. Six phonetic rewrite rules with KMP
+raise F1 to \StdMFiveFOne{} (95\% CI \StdMFiveLo--\StdMFiveHi) and real-text
+recall to \CorpMFiveR{}, while search stays $O(n+m)$. Word-level edit distance
+is less accurate (F1 \StdMSevenFOne) and \SpeedupDP{} times slower per query,
+because a single edit links short words to many unrelated ones. Measured
+runtimes agree with theory, including adversarial worst cases. Rabin--Karp's
+spurious hits match the uniform-hash estimate on both Roman Urdu and English.
+\end{abstract}
 
-\input{sections/body.tex}
+\begin{IEEEkeywords}
+Roman Urdu, string matching, KMP, Rabin--Karp, edit distance, dynamic
+programming, normalization, spelling variation
+\end{IEEEkeywords}
+
+
+%==========================================================================
+\section{Introduction}
+%==========================================================================
+Urdu is widely written online in the Latin alphabet (\emph{Roman Urdu}), in
+chats, comments and reviews. Roman Urdu has no standard orthography: each writer
+transliterates by ear, so one word appears in many spellings. The gold lexicon we
+use (Section~\ref{sec:setup}) lists \ZindagiSpellings{} attested spellings of
+\word{zindagi} (life), among them \word{zindagee}, \word{zindgi}, \word{zindagy}
+and \word{zndgi}. A user who searches a text for \word{zindagi} with an ordinary
+exact matcher, Naive, Knuth--Morris--Pratt (KMP)~\cite{kmp} or
+Rabin--Karp~\cite{karprabin}, finds only the occurrences typed exactly that way.
+The rest are missed silently.
+
+\begin{table}[t]
+\centering
+\caption{Spellings of \word{zindagi} (life) in the corpus, most frequent first,
+and which method finds them for the query \word{zindagi}. $^{\dagger}$: not in
+the gold group, so not counted in the recall row. The gold group has
+\ZinCorpusSpellings{} spellings that occur in the corpus, with \ZinTotal{}
+occurrences.}
+\label{tab:zindagi}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{generated/tab_zindagi.tex}
+\end{table}
+
+Two families of algorithms from a standard algorithms course~\cite{clrs} can
+close this gap. \emph{Approximate matching} by dynamic programming (edit
+distance~\cite{levenshtein,wagnerfischer}, Sellers' search~\cite{sellers}) accepts any
+word within $k$ edits of the query, at $\Theta(m)$ times the cost of a linear
+scan. \emph{Normalization} rewrites the query and the text into a canonical form
+first, so that a linear-time exact matcher can be used unchanged. Which of these
+is the better engineering choice for Roman Urdu depends on two quantities that,
+to our knowledge, have not been measured together for this language: how many
+spelling variants each method actually recovers, and what it costs.
+
+This paper measures both. We answer five research questions:
+\begin{itemize}
+\item[\textbf{RQ1}] How many spelling variants do exact matchers miss?
+\item[\textbf{RQ2}] How much recall does rule-based normalization recover while
+keeping $O(n+m)$ time?
+\item[\textbf{RQ3}] How does edit-distance dynamic programming compare in
+precision, recall and runtime?
+\item[\textbf{RQ4}] Which method gives the best accuracy for its cost (Pareto front)?
+\item[\textbf{RQ5}] Is Rabin--Karp's spurious-hit rate on Roman Urdu different
+from that on English?
+\end{itemize}
+
+\noindent Our contributions are:
+(i)~a benchmark of nine search methods built from course algorithms, run
+as real implementations over a text of \TestText{} characters, against a gold
+lexicon of \NGroups{} words and their attested spellings, with a held-out test
+split and bootstrap confidence intervals;
+(ii)~a small greedy rewrite-rule normalizer, with every rule selected on a
+development split by greedy forward selection, that keeps search linear-time;
+(iii)~a theory-versus-measurement analysis of every method, including adversarial
+inputs that expose the worst cases of Naive and Rabin--Karp; and
+(iv)~open-source code that regenerates every number, table and figure in this
+paper from the raw data with one command.
+
+%==========================================================================
+\section{Related Work}
+%==========================================================================
+\textbf{Exact matching.}
+The Naive matcher takes $O((n-m+1)m)$ time. KMP~\cite{kmp} precomputes a
+prefix function and never moves backwards in the text, giving $O(n+m)$.
+Rabin--Karp~\cite{karprabin} compares rolling hashes and verifies hash hits,
+giving $O(n+m)$ expected and $O(nm)$ worst-case time. Boyer--Moore~\cite{boyermoore}
+skips text by scanning the pattern from the right. All are covered in CLRS~\cite{clrs}.
+
+\textbf{Approximate matching.}
+The edit distance of Levenshtein~\cite{levenshtein} is computed by the
+Wagner--Fischer dynamic program~\cite{wagnerfischer} in $O(|a||b|)$ time. Sellers~\cite{sellers}
+changed one boundary condition so that a pattern can match anywhere in a text. Ukkonen~\cite{ukkonen}
+showed that only cells with value at most $k$ need computing. Myers~\cite{myers} made the
+computation bit-parallel. Hall and Dowling~\cite{halldowling} and Navarro~\cite{navarro} survey the field.
+
+\textbf{Phonetic matching.}
+Soundex~\cite{taocp3} maps a name to its first letter and three consonant-class
+digits. Zobel and Dart~\cite{zobeldart} compared phonetic codes with edit
+distance for name retrieval in English.
+
+\textbf{Roman Urdu.}
+Khan and Karim~\cite{khankarim} proposed rule-based normalization of SMS
+text and built the manually annotated lexicon of Roman Urdu variants that we use
+as ground truth. Rafae et al.~\cite{rafae} and Khan et al.~\cite{khan2022}
+discovered variant clusters without supervision, using a phonetic encoding
+(UrduPhone) together with string and context similarity. The Dakshina
+dataset~\cite{dakshina} collects romanizations of South Asian languages,
+including Urdu. Soomro et al.~\cite{ruwv} released a Roman Urdu word-variation
+dataset for sentiment analysis.
+
+\textbf{Gap.}
+The Roman Urdu work above treats normalization as a learning or clustering
+problem and reports clustering quality. It does not compare the textbook search
+algorithms on cost and accuracy together. We study search: given a query, which
+algorithm should scan the text, what recall and precision does it reach, and
+what does it cost asymptotically and on a real machine.
+
+%==========================================================================
+\section{Problem Definition}\label{sec:problem}
+%==========================================================================
+Let $\Sigma=\{\texttt{a},\dots,\texttt{z}\}$. A text is a sequence of words
+$w_1,\dots,w_N\in\Sigma^+$, stored as the string
+$T=\sqcup w_1\sqcup w_2\cdots w_N\sqcup$ of length $n$, where $\sqcup$ is a space. A
+query is a word $P\in\Sigma^+$ of length $m$. A gold lexicon partitions a vocabulary
+$V\subset\Sigma^+$ into \emph{variant groups}: $G(w)$ is the group containing
+$w$, i.e.\ all attested spellings of the same Urdu word. The task is to return
+the \emph{relevant} positions $\{i : w_i\in G(P)\}$.
+
+A method returns a set $S$ of positions. Per query, precision is
+$|S\cap R|/|S|$, recall is $|S\cap R|/|R|$ with $R$ the relevant set, and
+F1 is their harmonic mean. We report macro averages over queries. All methods
+below are \emph{whole-word} methods except Sellers' search. An exact matcher run
+with the delimited pattern $\sqcup P\sqcup$ reports exactly the positions $i$ with
+$w_i=P$. A normalizer $h:\Sigma^+\to\Sigma^*$ turns this into the key criterion
+$h(w_i)=h(P)$. An edit-distance method uses $\ed(w_i,P)\le k$.
+
+%==========================================================================
+\section{Methods}\label{sec:methods}
+%==========================================================================
+Table~\ref{tab:methods} lists the nine methods. All are implemented from scratch in
+Python~3; no library string-search routine is used inside any method.
+
+\begin{table}[t]
+\centering
+\caption{Methods, match criterion and time per query ($n$: text length,
+$m$: query length, $N$: words in text, $L_i=|w_i|$).}
+\label{tab:methods}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}llll@{}}
+\toprule
+ID & Method & Criterion & Time \\
+\midrule
+M1 & Naive & $w_i=P$ & $O((n-m+1)m)$ \\
+M2 & KMP & $w_i=P$ & $O(n+m)$ \\
+M3 & Rabin--Karp & $w_i=P$ & $O(n+m)$ exp., $O(nm)$ worst \\
+M4 & Soundex + KMP & $s(w_i)=s(P)$ & $O(n+m)$ \\
+M5 & Phonetic rules + KMP & $h_{\mathrm{ph}}(w_i)=h_{\mathrm{ph}}(P)$ & $O(n+m)$ \\
+M6 & Skeleton rule + KMP & $h_{\mathrm{sk}}(w_i)=h_{\mathrm{sk}}(P)$ & $O(n+m)$ \\
+M7 & Word edit-distance DP & $\ed(w_i,P)\le k$ & $O(m\sum_i L_i)=O(nm)$ \\
+M8 & Sellers' search & substring within $k$ & $O(nm)$ \\
+M9 & Phonetic + edit DP & $\ed(h_{\mathrm{ph}}(w_i),h_{\mathrm{ph}}(P))\le k$ & $O(nm)$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Exact matchers (M1--M3)}
+KMP computes the prefix function $\pi[q]$, the length of the longest proper prefix
+of $P[0..q]$ that is also a suffix of it. On a mismatch after $q$ matched
+characters it falls back to $\pi[q-1]$ instead of re-reading text.
+Rabin--Karp keeps $t_s=\sum_{j<m}T[s+j]\,b^{m-1-j}\bmod q$ for $b=256$, updates
+it in $O(1)$ per shift, and compares $T[s..s+m-1]$ with $P$ only when $t_s$
+equals the pattern hash. A hash hit that fails this check is a \emph{spurious hit}.
+Unless stated otherwise $q=10^9+7$.
+
+\subsection{Greedy rewrite normalization (M5, M6)}
+A rule is a table of pattern$\to$replacement pairs. Patterns may be anchored to
+the end of the word (\texttt{\$}). A rule is applied in one left-to-right pass.
+At each position the \emph{longest} matching pattern is chosen, its replacement
+is emitted, and the scan jumps past it. This is a greedy choice: it is never
+revised and the output is never rescanned (Algorithm~\ref{alg:rewrite}). Two rules
+are not tables: \emph{squeeze} collapses runs of a repeated letter, and
+\emph{inner-vowels} deletes the vowels \texttt{aeiouy} after the first letter,
+leaving a consonant skeleton (\word{zindagi}$\to$\word{zndg}).
+
+\begin{algorithm}[t]
+\caption{Greedy longest-match rewrite pass}\label{alg:rewrite}
+\begin{algorithmic}[1]
+\REQUIRE word $w$, rule table $R$, pattern lengths $\ell_1>\dots>\ell_r$
+\STATE $s\gets$ \texttt{\textasciicircum}$\,w\,$\texttt{\$};\ $i\gets 0$;\ $out\gets\varepsilon$
+\WHILE{$i<|s|$}
+  \IF{some $\ell_j$ has $s[i..i+\ell_j-1]\in R$ (take the first such $j$)}
+    \STATE $out\gets out\cdot R[s[i..i+\ell_j-1]]$;\ $i\gets i+\ell_j$
+  \ELSE
+    \STATE $out\gets out\cdot s[i]$;\ $i\gets i+1$
+  \ENDIF
+\ENDWHILE
+\RETURN $out$ with the anchors removed
+\end{algorithmic}
+\end{algorithm}
+
+We wrote eleven candidate rules (Table~\ref{tab:ablation} and the code
+repository) from the dominant edit operations between dev variants and their
+standard forms. These are vowel insertion, deletion and exchange, \texttt{h}
+insertion after consonants, and \texttt{z}/\texttt{s}, \texttt{q}/\texttt{k}
+and \texttt{v}/\texttt{w} exchange. Rules were chosen by \emph{greedy forward
+selection} on the dev split only. Starting from no rule, each step appends the
+candidate that most increases dev macro-F1 and stops when the best gain is below
+0.5 F1 points. Selection ran twice: once without the inner-vowels rule
+(\emph{phonetic} preset $h_{\mathrm{ph}}$) and once with all candidates
+(\emph{skeleton} preset $h_{\mathrm{sk}}$). M4 uses American Soundex~\cite{taocp3}
+as a literature baseline key.
+
+\subsection{Edit-distance dynamic programming (M7--M9)}
+The edit distance $D[i][j]=\ed(a[1..i],b[1..j])$ satisfies $D[i][0]=i$, $D[0][j]=j$ and
+\begin{equation}
+D[i][j]=\min\begin{cases}
+D[i{-}1][j]+1 & \text{(delete $a_i$)}\\
+D[i][j{-}1]+1 & \text{(insert $b_j$)}\\
+D[i{-}1][j{-}1]+[a_i\ne b_j] & \text{(match/subst.)}
+\end{cases}
+\label{eq:ed}
+\end{equation}
+computed row by row in $O(|a||b|)$ time with two rows of memory. M7 evaluates
+$\ed(P,w_i)$ for every word. Sellers' search (M8) runs the same recurrence with
+the pattern on the rows and the whole text on the columns, setting
+$D[0][j]=0$ so that a match may start at any text position. Position $j$ is
+reported when $D[m][j]\le k$. Each reported end position is mapped to the word
+containing it. M9 applies M7 to phonetically normalized words. The threshold
+schedule $k(m)$ for M7/M8 and for M9 was chosen on dev from fixed values
+$k\in\{0,1,2,3\}$ and two length-scaled schedules (Section~\ref{sec:k}).
+
+\subsection{Correctness and complexity}\label{sec:analysis}
+\textbf{KMP.} Let $q$ be the number of matched pattern characters. Each text
+character raises $q$ by at most one, and each iteration of the fallback loop
+lowers it by at least one. Since $q\ge0$, the total number of fallbacks is at
+most $n$, so the scan is $O(n)$. The same potential argument bounds the prefix
+function by $O(m)$~\cite{clrs}. Correctness follows from the invariant that,
+after reading $T[i]$, $q$ is the length of the longest prefix of $P$ that is a
+suffix of $T[0..i]$~\cite{clrs}.
+
+\textbf{Rabin--Karp.} Equal strings have equal hashes, so no occurrence is
+missed. Every reported shift is verified, so no false match is reported.
+Treating window hashes as uniform modulo $q$, the expected number of
+spurious hits is $(n-m+1)/q$, giving expected time $O(n+m+m(v+(n-m+1)/q))$ for
+$v$ valid shifts. If every window collides (e.g.\ $T=\texttt{a}^n$,
+$P=\texttt{a}^m$, all valid) the time is $\Theta((n-m+1)m)$.
+
+\textbf{Normalization keeps search linear.} For a fixed rule set with longest
+pattern $p$, a rewrite pass over a word of length $L$ makes at most $L+2$
+iterations, each probing at most $p$ table entries, so normalizing a word costs
+$O(pL)=O(L)$ and the whole text $O(n)$. No replacement in our rules is longer
+than its pattern, so normalization never lengthens a word. KMP on the
+normalized strings is therefore still $O(n+m)$. The normalized text can be computed
+once and reused for every query.
+
+\textbf{Edit distance.} Recurrence~\eqref{eq:ed} has optimal substructure.
+The last column of an optimal alignment is a deletion, an insertion or a
+(mis)match, and removing it leaves an optimal alignment of the shorter
+prefixes~\cite{wagnerfischer,clrs}. M7 therefore costs
+$\sum_i O(mL_i)=O(mn)$. Two facts let a search skip work without changing its
+output. (a)~$\ed(a,b)\ge\bigl||a|-|b|\bigr|$, so words whose length differs from
+$m$ by more than $k$ can be rejected in $O(1)$ (\emph{length filter}).
+(b)~Every path to $D[|a|][|b|]$ passes through each row, and edit costs are
+non-negative, so the final value is at least the minimum of any row. Once a row
+minimum exceeds $k$ the computation can stop (Ukkonen's cutoff~\cite{ukkonen}).
+Unit tests confirm that both shortcuts return the same results as the full DP.
+
+\textbf{Sellers.} With $D[0][j]=0$, $D[i][j]$ is the minimum of $\ed(P[1..i],
+T[s..j])$ over all start positions $s$, by the same induction as for
+\eqref{eq:ed}~\cite{sellers}. The run costs $\Theta(nm)$ time and $O(m)$ space,
+plus the output.
+
+%==========================================================================
+\section{Experimental Setup}\label{sec:setup}
+%==========================================================================
+\textbf{Gold lexicon.} Our ground truth is the manually annotated database of
+Roman Urdu variations of Khan and Karim~\cite{khankarim}, built from SMS
+messages and later used as the evaluation gold standard
+in~\cite{khan2022}. We take the release in the
+authors' repository~\cite{goldrepo}: \NGoldPairs{} lines, each mapping a
+spelling to its standard form. The release replaces some letters with
+\texttt{\_}, so we drop the \NDropped{} lines that contain a character outside
+\texttt{a}--\texttt{z}. A group is a standard form together with all spellings
+mapped to it. This yields \NGroups{} disjoint groups, each with at least two
+spellings; no spelling belongs to two groups. The groups also contain English
+words found in Roman Urdu SMS (e.g.\ \word{hapning}$\to$\word{happening}), which
+we keep because real Roman Urdu text is code-mixed.
+
+\textbf{Dev/test split.} Groups are shuffled with seed 42. 30\% form the
+\emph{dev} split, used for every design decision (rule selection, threshold $k$),
+and 70\% form the \emph{test} split, used only for the reported accuracy
+(Table~\ref{tab:data}).
+
+\begin{table}[t]
+\centering
+\caption{Variant groups of the gold lexicon after cleaning. Size is the number of
+spellings per group; length is in characters.}
+\label{tab:data}
+\footnotesize
+\resizebox{\columnwidth}{!}{\input{generated/tab_data.tex}}
+\end{table}
+
+\textbf{Accuracy protocol (E1).} The search text is the concatenation of all
+\NTestSpell{} test spellings ($n=\TestText$ characters). Every word in it has a
+known group, and all other groups act as distractors. We draw \NQueries{} test
+groups (seed 42) and issue two queries per group. In the \emph{std} protocol the
+query is the gold standard form. In the \emph{var} protocol it is a random other
+spelling, simulating a user who types a variant. Every method runs as the real
+algorithm over the full text, and its hits are mapped to words. We report macro
+precision, recall and F1 with 95\% percentile-bootstrap intervals (1,000
+resamples of the queries). As a correctness check on every query, M1, M2 and M3
+must return identical results, and M5 must return the same result with
+Rabin--Karp as with KMP. Both checks held for all queries.
+
+\textbf{Real-text check (E1b).} The lexicon text weights every spelling
+equally, while real text is dominated by frequent spellings. We therefore also
+search the RomanUrdu-NLP-Sentiment-Corpus~\cite{corpus} (Apache-2.0), which
+contains 134{,}052 chat and social-media messages. We lower-case it, keep only
+\texttt{a}--\texttt{z}, digits and spaces, and drop empty messages. This leaves
+\CorpusMsgs{} messages, \CorpusChars{} characters and \CorpusTokens{} word
+tokens. \CorpusGoldCoverage\% of the tokens are spellings in the gold lexicon. For
+\NCorpusQueries{} test groups that occur in the corpus (seed 42) we query the
+standard form. A retrieved token counts as relevant if it belongs to the query's
+group and as wrong if it belongs to another gold group. Tokens absent from the
+lexicon cannot be judged; we exclude them from precision and report their share.
+Whole-word methods decide per word type, so each type is scored once and
+weighted by its corpus frequency. Sellers' search depends on neighbouring words
+and takes \FullSellers{}~s per query on the full corpus (E2), about
+\SellersCorpusHours{} hours for all queries, so it is left out of E1b.
+
+\textbf{Timing protocol.} Runtime experiments run in a single process on an
+otherwise idle \MachineCPU{} with \MachineRAM{}~GB RAM (macOS, CPython
+\MachinePython). Each time is the median of five runs measured with
+\texttt{time.perf\_counter}. Work that a search engine does once per text
+(tokenizing, normalizing the text) is timed separately from per-query search.
+For timing, M7 uses the plain DP without the shortcuts of
+Section~\ref{sec:analysis}. A variant with only the length filter is timed
+separately. We measure runtime against text length (E2: prefixes of the corpus
+from 1{,}000 messages to all of them), against pattern length (E3: the most
+frequent corpus word of each length $m=3,\dots,15$ in the first 25{,}000
+messages, plus adversarial texts), and per query on the test lexicon text (E6:
+20 sampled test queries).
+
+%==========================================================================
+\section{Results}\label{sec:results}
+%==========================================================================
+\begin{table*}[t]
+\centering
+\caption{Accuracy on the held-out test split (\NQueries{} queries per protocol;
+best value per column in bold). Left: search over the concatenated test lexicon
+with the standard form (std) or a random variant (var) as the query; macro
+averages with 95\% bootstrap intervals for F1. Right (E1b): search over the
+real corpus (\CorpusTokens{} tokens), weighted by occurrence.
+R$_\mathrm{occ}$ is the share of the \CorpRelOcc{} relevant occurrences found,
+P$_\mathrm{occ}$ the share of judged retrieved occurrences that are relevant, and
+$\overline{\mathrm{P}}$ the per-query precision averaged over queries.
+M1, M2 and M3 returned identical results on every query.
+Thresholds (chosen on dev): $k=1$ for M7, M8 and M9.}
+\label{tab:accuracy}
+\footnotesize
+\input{generated/tab_accuracy.tex}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Greedy forward selection of normalization rules on the dev split
+(\NDevGroups{} queries, macro averages). Each row adds one rule to the end of
+the pipeline. Selection stops when no candidate adds 0.5 F1 points.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_ablation.tex}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Dev macro-F1 for threshold schedules (0/1/2: $k=0,1,2$ for
+$m\le3$, $4\le m\le6$, $m\ge7$; 1/2: $k=1$ for $m\le6$, else 2). Bold: best per row.}
+\label{tab:kdev}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{generated/tab_k_dev.tex}
+\end{table}
+
+\subsection{RQ1: what exact matching misses}
+On the test lexicon, exact matching finds only the queried spelling itself.
+Its recall is \StdMOneMThreeR{} (Table~\ref{tab:accuracy}), so on average
+\ExactMissPct\% of a word's attested spellings are missed. Precision is
+1 by construction. In real text, spellings are not equally frequent. The
+standard form is the most frequent spelling in \StdIsTopShare\% of the
+\NTestPresent{} test groups that occur in the corpus. Exact search finds
+\CorpMOneMThreeR{} of all relevant occurrences, and \CorpMOneMThreeRmacro{} per
+query on average. So for a typical word, roughly half of its occurrences in
+real Roman Urdu text are invisible to KMP, Rabin--Karp or the Naive matcher.
+Table~\ref{tab:zindagi} in the Introduction shows the effect for one word.
+
+\subsection{RQ2: linear-time normalization}
+\textbf{Rule selection (dev).} Table~\ref{tab:ablation} shows the greedy
+selection path. Collapsing repeated letters gives the largest single gain.
+Unifying word-final vowels and the vowel pairs \texttt{e}/\texttt{i} and
+\texttt{o}/\texttt{u} then adds recall at a small cost in precision. The
+phonetic preset stops after six rules: the best remaining candidate
+(\PhoneticStopRule) would add only \PhoneticStopGain{} F1 points. Consonant rules
+for \texttt{q}/\texttt{k}, \texttt{v}/\texttt{w}, \texttt{ph}/\texttt{f} and
+aspirated \texttt{h} were never selected. When all candidates are allowed, the
+first choice is the inner-vowel rule. It raises dev recall to
+\SkeletonDevR{} but lowers precision to \SkeletonDevP{}, and no further rule
+passes the threshold. Leaving one rule out of the phonetic preset costs at most
+\LooTopDrop{} F1 points, for \LooTopRule.
+
+\textbf{Test results.} Phonetic normalization with KMP (M5) has the highest F1
+of all nine methods on both protocols: \StdMFiveFOne{} [\StdMFiveLo,
+\StdMFiveHi] for standard-form queries and \VarMFiveFOne{} for variant queries.
+It raises recall from \StdMOneMThreeR{} to \StdMFiveR{} while keeping
+precision at \StdMFiveP. The skeleton key (M6) reaches recall \StdMSixR{}, but
+its precision of \StdMSixP{} leaves F1 at \StdMSixFOne. Soundex (M4) has
+recall \StdMFourR{} but precision \StdMFourP{}. Its code (a letter and three
+digits) has at most \SoundexCodes{} values for \NTestSpell{} test spellings, and
+it ignores vowels. In real text (E1b), M5 finds
+\CorpMFiveR{} of relevant occurrences against \CorpMOneMThreeR{} for exact
+search. Its per-query precision is \CorpMFivePmacro. Its occurrence-weighted
+precision is lower (\CorpMFiveP), because a few very frequent short words
+dominate the counts: the ten worst queries cause \CorpMFiveTopTenFP\% of all
+false-positive occurrences. Examples are \word{ki} and \word{ke}, which are
+different words that collide under \texttt{e}$\to$\texttt{i}, and \word{too}
+and \word{to}.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity to $k$ on the test split (std queries): F1 (recall). The
+reported configuration ($k=1$) was fixed on dev beforehand.}
+\label{tab:ktest}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_k_test.tex}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Text-size effect (E1c): the \NQueries{} test queries are fixed and a
+growing share of the other test groups is added as distractors. Entries are
+macro precision (F1).}
+\label{tab:size}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_size.tex}
+\end{table}
+
+\subsection{RQ3: edit-distance dynamic programming}\label{sec:k}
+\textbf{Threshold (dev).} For word-level edit distance (M7) a fixed $k=1$ gives
+the best dev F1 (\RawKoneDevF), above the length-scaled schedule 0/1/2 that we
+planned to use (\RawScaledDevF; Table~\ref{tab:kdev}). For phonetically
+normalized words (M9), every $k\ge1$ lowers F1 relative to $k=0$, which is M5
+itself. We report M9 with its best non-trivial threshold, $k=1$, as the
+high-recall variant.
+
+\textbf{Test results.} M7 reaches F1 \StdMSevenFOne{} (P \StdMSevenP, R
+\StdMSevenR). Its recall is above M5's, but its precision is much lower. Paired
+over the same queries, M5 beats M7 by \DiffMFiveMSeven{} F1 (95\% CI
+[\DiffMFiveMSevenLo, \DiffMFiveMSevenHi]). The difference comes from short
+words. For queries of at most four letters (\NShort{} queries), M7's precision
+is \ShortPMSeven{}, against \LongPMSeven{} for queries of seven letters or more
+(\NLong{} queries). In the test text, \KalNeighbours{} words lie within one
+edit of \word{kal} (e.g.\ \word{jal}, \word{kab}, \word{kol}), and only
+\KalRelevant{} of them are its variants. M5 keeps precision \ShortPMFive{} on the
+same short queries. Sellers'
+search (M8) is worse again (F1 \StdMEightFOne). A substring match fires inside
+longer words and across word boundaries, and its short-query precision is
+\ShortPMEight. Table~\ref{tab:ktest} shows that no threshold rescues it: its
+best test F1, at $k=0$, is still below that of exact whole-word search. The
+hybrid M9 recovers \StdMNineR{} of spellings, the highest recall apart from
+Soundex, at precision \StdMNineP.
+
+\textbf{Precision depends on text size (E1c).} The dev scores are higher than
+the test scores, most of all for lossy keys (M6: \SkeletonDevF{} on dev,
+\StdMSixFOne{} on test). The test text, however, has 2.3 times as many
+distractor words. Table~\ref{tab:size} keeps the \NQueries{} test queries fixed
+and grows the text. Recall cannot change, but precision falls as distractors are
+added: from \SizeMSevenPSmall{} to \SizeMSevenPFull{} for M7 and from
+\SizeMSixPSmall{} to \SizeMSixPFull{} for M6, but only from \SizeMFivePSmall{}
+to \SizeMFivePFull{} for M5. With few distractors, M5, M6 and M7 have similar F1
+(\SizeMFiveFSmall, \SizeMSixFSmall, \SizeMSevenFSmall). Only M5 keeps its
+precision as the text grows. At roughly the dev text's size (\SizeQuarter{}
+spellings), M6 scores F1 \SizeMSixFQuarter, close to its dev value. The dev--test
+gap is therefore an effect of text size, not of overfitting the rules. At full
+size these per-word scores equal the E1 results exactly, which confirms that
+scoring a whole-word criterion per word reproduces the algorithms' output.
+
+\subsection{Runtime: theory versus measurement}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/runtime_vs_n.pdf}
+\caption{Time per query against text length $n$ (log--log) for prefixes of the
+corpus, query \word{zindagi} ($m=7$), median of 5 runs. With $m$ fixed every
+method is linear in $n$ (fitted slopes in Table~\ref{tab:runtime}). The methods
+differ by constant factors: DP methods pay $\Theta(m)$ per text character,
+and Rabin--Karp pays modular arithmetic per shift. The dashed grey line is the
+one-time cost of normalizing the text.}
+\label{fig:n}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/runtime_vs_m.pdf}
+\caption{Time per query against pattern length $m$. (a) Natural text (first
+25{,}000 corpus messages; for each $m$ the most frequent word of that length).
+(b) Adversarial text $T=\texttt{a}^n$. With $P=\texttt{a}^{m-1}\texttt{b}$ the
+Naive matcher compares about $m$ characters per shift, while KMP stays linear.
+Rabin--Karp on $P=\texttt{a}^m$ verifies every window, but each verification is
+one string comparison that CPython runs in C, so the $\Theta(m)$ term is small
+at this scale (see text).}
+\label{fig:m}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Theory against measurement. Slope: least-squares slope of
+$\log t$ against $\log n$ over the seven corpus prefixes of E2 (1 means linear in
+$n$). Full corpus: time per query on all \FullN{} characters. E6: mean time per
+query on the test lexicon text (20 queries).}
+\label{tab:runtime}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_runtime.tex}}
+\end{table}
+
+\textbf{Growth in $n$ (E2).} With the pattern fixed, all methods are linear in
+$n$ (Fig.~\ref{fig:n}). The fitted log--log slopes of all eleven search
+methods lie between \SlopeMin{} and \SlopeMax{} (Table~\ref{tab:runtime}).
+Tokenizing is slightly steeper (\SlopeTokenise), which we attribute to list
+allocation in \texttt{str.split}. This agrees with theory: for constant $m$,
+$O(nm)$ is also linear in $n$, so the asymptotic difference between the families
+appears as a constant factor proportional to $m$. On the full corpus, one KMP
+query takes \FullKMP{}~s and one word-level DP query \FullWordDP{}~s.
+Normalizing the whole corpus once takes \FullNormalisetext{}~s, about
+\NormInKMPQueries{} KMP queries' worth, and is then reused by every query.
+
+\textbf{Growth in $m$ (E3).} On natural text (Fig.~\ref{fig:m}a), the Naive,
+KMP and Rabin--Karp times do not depend on $m$. Mismatches come early: for
+\word{zindagi} the Naive matcher makes \NaiveCompsPerShift{} character
+comparisons per shift on average, so its cost per shift is close to constant. The DP methods grow with $m$ as $\Theta(nm)$ predicts: word-level
+DP goes from \NatDPAtThree{}~s at $m=3$ to \NatDPAtFifteen{}~s at $m=15$. The
+growth is somewhat less than fivefold because each word also has a fixed
+per-word cost. On adversarial text (Fig.~\ref{fig:m}b) the worst case of the
+Naive matcher appears. With $P=\texttt{a}^{m-1}\texttt{b}$ its time grows by a
+factor of \AdvMisNaiveRatio{} from $m=3$ to $m=15$, while KMP changes by a factor
+of \AdvMisKMPRatio. Rabin--Karp on $P=\texttt{a}^m$ verifies every window, yet
+grows only by a factor of \AdvAllRabinKarpRatio. Our implementation verifies
+with one slice comparison, which CPython executes in C, so the $\Theta(m)$ term
+is small next to the interpreter's per-shift cost. Extending the same test to
+$m=\BigMLo$ and $m=\BigMHi$ (E3b) makes the term visible: Rabin--Karp rises from
+\BigRabinKarpLo{}~s to \BigRabinKarpHi{}~s, while KMP stays between \BigKMPLo{} and \BigKMPHi{}~s for every $m$.
+The worst-case bounds hold. In an interpreted language, however, constant
+factors decide which algorithm is faster at practical sizes: on natural text,
+Rabin--Karp is \RKoverKMP{} times slower than KMP (E6).
+
+\subsection{RQ4: the accuracy--cost trade-off}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pareto.pdf}
+\caption{Accuracy against cost (E1 F1, E6 time per query). The Pareto front
+(grey) is M4$\to$M6$\to$M5. Every dynamic-programming method is dominated by
+M5, which is both more accurate and faster. M7+LF: M7 with the length
+filter (same output, less time).}
+\label{fig:pareto}
+\end{figure}
+
+Fig.~\ref{fig:pareto} combines accuracy and cost. Phonetic normalization with
+KMP takes \QPhoneticKMP{}~ms per query on the test text, plus a one-time
+\PrepLexicon{}~ms to normalize that text. Word-level edit distance takes
+\SpeedupDP{} times longer per query (\SpeedupLF{} times with the length filter)
+and is less accurate. The skeleton and Soundex keys are slightly faster than
+M5, because their normalized text is shorter, but they lose accuracy. No DP
+method is on the Pareto front.
+
+
+\subsection{RQ5: Rabin--Karp collisions in Roman Urdu and English}
+Table~\ref{tab:spurious} counts spurious hits for the \RKPatterns{} most
+frequent words of length 5--7 in equal-length samples (\RKChars{} characters)
+of the Roman Urdu corpus and of an English novel~\cite{gutenberg}, for five
+moduli. In both languages the counts follow the uniform-hash estimate
+$(n-m+1)/q$ closely for $q\le1009$ (within 15\%). At $q=10{,}007$ they deviate
+in opposite directions: below the estimate for Roman Urdu and above it for
+English. With $q=10^9+7$ there are no spurious hits in either language. We
+therefore find no language effect. The choice of modulus matters far more than
+the language, and with a large prime the $O(nm)$ worst case does not arise on
+natural text.
+
+\begin{table}[t]
+\centering
+\caption{Rabin--Karp spurious hits ($b=256$) over \RKPatterns{} patterns,
+against the uniform-hash expectation (windows$/q$).}
+\label{tab:spurious}
+\footnotesize
+\input{generated/tab_spurious.tex}
+\end{table}
+
+%==========================================================================
+\section{Discussion}\label{sec:discussion}
+%==========================================================================
+\textbf{Error analysis (E8).} We classified every miss and false positive of M5
+and M7 on the std queries by the edits in one optimal alignment between the
+query and the word (Table~\ref{tab:errors}; the classes are coarse).
+About half of M5's misses differ only in vowels that the rules do not unify:
+deleted vowels (\word{sharaafat}/\word{shrafat}), \texttt{a}$\leftrightarrow$\texttt{e}
+(\word{pahla}/\word{pehla}) and \texttt{ai}/\texttt{y} spellings
+(\word{alaehi}/\word{alyhi}). These are exactly the cases the skeleton rule
+catches, at the price of precision. Most of M7's false positives
+(\ErrMSevenFPConsonantSubstituted\%) involve a consonant substitution between
+different words. An edit threshold cannot tell such minimal pairs from spelling
+noise. Two kinds of error are not
+algorithmic. Some gold variants are not spellings at all, e.g.\ \word{ppa}
+filed under \word{father}, which no string method can find. Some sampled
+``false positives'' are spellings of the same word that the lexicon files under
+two standard forms (\word{aachhi}/\word{achhi}, \word{nikalna}/\word{nekalna}).
+Such pairs count against precision even though they are correct matches.
+
+\begin{table}[t]
+\centering
+\caption{Error classes for M5 and M7 on the test std queries (share of errors).
+Vowels are \texttt{a,e,i,o,u,y}.}
+\label{tab:errors}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{generated/tab_errors.tex}}
+\end{table}
+
+\textbf{Hypotheses.} Before running the experiments we stated four
+hypotheses. Their outcomes are:
+\begin{itemize}
+\item \textbf{H1} (exact matchers find under 40\% of variants): \emph{supported}
+for spellings (recall \StdMOneMThreeR), but \emph{not} for real-text
+occurrences, where exact search finds \CorpMOneMThreeR{} of them.
+\item \textbf{H2} (normalization with KMP reaches most of DP's recall at much lower
+cost): \emph{supported}. M5 reaches \StdMFiveR{} recall against \StdMSevenR{} for M7,
+with higher F1, at $1/\SpeedupDP$ of the time per query.
+\item \textbf{H3} (DP has the highest recall but low precision on short words):
+\emph{partly supported}. Precision on short words collapses (\ShortPMSeven{}
+for M7). However, the lossy keys (Soundex, skeleton) and the hybrid M9 reach
+higher recall than plain edit distance.
+\item \textbf{H4} (measured runtimes follow the asymptotic bounds):
+\emph{supported}, with the constant-factor caveat for Rabin--Karp's
+verification discussed above.
+\end{itemize}
+
+\textbf{Which method to use.} For Roman Urdu word search we recommend
+phonetic normalization with KMP. Normalize the text once in $O(n)$ and the
+query in $O(m)$, then search in $O(n+m)$. On our data it is the most accurate
+method and among the fastest. When recall matters more than precision, and
+false positives are reviewed by a person, the skeleton key keeps linear time
+and finds more variants. Edit distance is precise enough only for long queries
+(precision \LongPMSeven{} for $m\ge7$). It should not be used for short words,
+and Sellers' substring search is not suited to word queries. Soundex, designed
+for English names, is unsuitable for Roman Urdu.
+
+
+
+\textbf{Limitations.} The gold lexicon was built from one SMS
+corpus~\cite{khankarim}. It is incomplete (Table~\ref{tab:zindagi}), and some
+entries are noisy, as discussed above. Our rules were designed for this lexicon's
+spelling habits and may need re-selection for other sources. A second gold
+resource, such as the RUWV word list~\cite{ruwv}, would test transfer; we could
+not obtain it programmatically. The real-text evaluation can judge only the
+\CorpusGoldCoverage\% of corpus tokens that appear in the lexicon. Timings are
+for CPython on one machine. Absolute times would be much smaller in a compiled
+language, but the asymptotic comparisons do not depend on the language.
+Finally, we study one query word at a time. Phrase queries and ranking are
+future work.
+
+%==========================================================================
+\section{Conclusion}
+%==========================================================================
+Exact string matching, whether Naive, KMP or Rabin--Karp, misses
+about half of the occurrences of a typical Roman Urdu word in real text. Six
+greedy rewrite rules, chosen on held-out data, raise test F1 from
+\StdMOneMThreeFOne{} to \StdMFiveFOne{} and real-text recall from
+\CorpMOneMThreeR{} to \CorpMFiveR{}. Search stays $O(n+m)$ and per-query cost is
+almost unchanged. Edit-distance dynamic programming, the textbook answer to
+spelling variation, is both \SpeedupDP{} times slower and less accurate
+(\StdMSevenFOne{} F1), because one edit already connects short Roman Urdu words
+to many unrelated ones. Measured runtimes follow the asymptotic bounds, though
+constant factors decide the ranking among linear methods in CPython. Future work
+includes bit-parallel approximate matching~\cite{myers} for long queries,
+normalization rules learned from data, and evaluation on further gold
+resources such as~\cite{ruwv,dakshina}. Code, results and the scripts that
+generate every number in this paper are available in the project repository.
+
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

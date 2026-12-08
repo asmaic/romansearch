@@ -1,0 +1,25 @@
+method,error,category,count,share
+M5,miss,vowels only,1703,0.5170006071645415
+M5,miss,consonant substituted,666,0.20218579234972678
+M5,miss,consonant added/dropped,488,0.14814814814814814
+M5,miss,vowels + h,437,0.13266545233758348
+M5,false positive,vowels only,724,0.5612403100775194
+M5,false positive,consonant substituted,363,0.2813953488372093
+M5,false positive,consonant added/dropped,161,0.1248062015503876
+M5,false positive,vowels + h,42,0.03255813953488372
+M6,miss,consonant added/dropped,857,0.4055844770468528
+M6,miss,consonant substituted,735,0.3478466635115949
+M6,miss,vowels + h,460,0.21769995267392334
+M6,miss,vowels only,61,0.028868906767628964
+M6,false positive,vowels only,12026,0.6982928811984671
+M6,false positive,consonant substituted,4612,0.26779700383230753
+M6,false positive,vowels + h,557,0.03234235280455232
+M6,false positive,consonant added/dropped,27,0.0015677621646730925
+M7,miss,vowels only,1504,0.4829800899165061
+M7,miss,consonant substituted,672,0.21579961464354527
+M7,miss,consonant added/dropped,565,0.18143866409762363
+M7,miss,vowels + h,373,0.11978163134232499
+M7,false positive,consonant substituted,3639,0.5565071111790794
+M7,false positive,vowels only,1458,0.22296987306927665
+M7,false positive,consonant added/dropped,1172,0.17923229851659275
+M7,false positive,vowels + h,270,0.04129071723505123

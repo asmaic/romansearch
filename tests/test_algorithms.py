@@ -6,7 +6,7 @@ import unittest
 
 from romansearch.approx import levenshtein, levenshtein_bounded, sellers_search, word_dp_search
 from romansearch.exact import kmp_search, naive_search, prefix_function, rabin_karp_search
-from romansearch.normalize import normalize, soundex
+from romansearch.normalize import CANDIDATES, PHONETIC, SKELETON, normalize, soundex
 
 EXACT = [naive_search, kmp_search, rabin_karp_search]
 
@@ -99,6 +99,13 @@ class TestNormalize(unittest.TestCase):
     def test_idempotent_on_output_alphabet(self):
         for w in ["zindagi", "khubsurat", "waqt", "phir", "acha", "bohat"]:
             self.assertEqual(normalize(normalize(w)), normalize(w), w)
+
+    def test_never_lengthens(self):  # used in the O(n + m) argument of the paper
+        rng = random.Random(5)
+        for _ in range(5000):
+            w = "".join(rng.choice("abcdeghiknoqsuvwxyz") for _ in range(rng.randint(1, 12)))
+            for rules in (PHONETIC, SKELETON, list(CANDIDATES)):
+                self.assertLessEqual(len(normalize(w, rules)), len(w), (w, rules))
 
     def test_soundex(self):  # values from the US National Archives Soundex rules
         self.assertEqual(soundex("robert"), "R163")

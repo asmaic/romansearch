@@ -12,6 +12,18 @@ variants) and **cost** (measured runtime against asymptotic bounds).
 
 The paper is in [`paper/`](paper/) (`paper/main.pdf`); slides are in [`slides/`](slides/).
 
+## Course coverage
+
+| Course topic | Where it is in the project |
+|---|---|
+| Naive, Rabin-Karp, KMP (Week 13) | `romansearch/exact.py`; paper Sec. IV, runtime E2/E3, RK collisions E7 |
+| Dynamic programming (Week 14) | Levenshtein and Sellers' search, `romansearch/approx.py` |
+| Asymptotic analysis (Weeks 1-2) | bound for every method (paper Sec. IV-D), checked by log-log slopes (E2) and adversarial inputs (E3) |
+| Recurrences (Weeks 2-3) | edit-distance recurrence (paper Sec. IV-C) and its correctness (Sec. IV-D) |
+| Greedy (Week 10) | longest-match rewrite normalization; greedy forward rule selection on dev (E5) |
+| Correctness, amortized and expected-time analysis | KMP prefix-function argument, DP optimal substructure, RK expected spurious hits vs measured (E7) |
+| Choosing a technique | recommendation in the Discussion, from the accuracy/cost Pareto front (E6) |
+
 ## Layout
 
 ```

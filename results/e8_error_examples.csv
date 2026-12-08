@@ -1,0 +1,121 @@
+method,error,query,word,edit_distance,category
+M5,miss,saamna,saamn,1,vowels only
+M5,miss,bhagwaan,baghwan,3,consonant substituted
+M5,miss,akhlaaq,ekhlaq,2,vowels only
+M5,miss,transfer,trnsfer,1,vowels only
+M5,miss,haraamiyon,haramio,3,consonant added/dropped
+M5,miss,ghaebi,gaibe,3,vowels + h
+M5,miss,father,ppa,6,consonant substituted
+M5,miss,chaachaji,chchaji,2,vowels only
+M5,miss,theme,theam,2,consonant substituted
+M5,miss,bayniyaaz,benyaz,4,vowels only
+M5,miss,sharaafat,shrafat,2,vowels only
+M5,miss,traditional,traditonal,1,vowels only
+M5,miss,pahla,pehla,1,vowels only
+M5,miss,banyaan,baniyan,2,vowels only
+M5,miss,qaseedah,qasida,3,vowels + h
+M5,miss,laitt,layt,2,consonant substituted
+M5,miss,alaehi,alyhi,2,vowels only
+M5,miss,alaehi,aleyhi,2,vowels only
+M5,miss,baungiyaan,bongiyan,3,vowels only
+M5,miss,farmaaya,fermaya,2,vowels only
+M5,false positive,jeeni,jiene,2,vowels only
+M5,false positive,saalay,salai,2,vowels only
+M5,false positive,uttheeey,utthaai,4,vowels only
+M5,false positive,aas,asss,2,consonant substituted
+M5,false positive,sukhi,sookhey,4,vowels only
+M5,false positive,geela,gella,1,consonant substituted
+M5,false positive,sholi,sholay,2,vowels only
+M5,false positive,nikalna,nekalna,1,vowels only
+M5,false positive,issay,isee,3,consonant added/dropped
+M5,false positive,parray,paare,3,consonant substituted
+M5,false positive,ttoka,tooka,1,consonant substituted
+M5,false positive,khaata,khata,1,vowels only
+M5,false positive,aachhi,achhi,1,vowels only
+M5,false positive,ddhoonddi,dhondy,4,consonant added/dropped
+M5,false positive,oon,un,2,vowels only
+M5,false positive,maddeeey,madey,3,consonant added/dropped
+M5,false positive,ddhalti,dhalty,2,consonant added/dropped
+M5,false positive,hayaai,hayee,3,vowels only
+M5,false positive,machaatay,machati,3,vowels only
+M5,false positive,chalaati,chalaatay,2,vowels only
+M6,miss,chhupay,chope,4,vowels + h
+M6,miss,rabarr,rabar,1,consonant added/dropped
+M6,miss,chillmaardude,hilmardude,3,consonant added/dropped
+M6,miss,physics,phyisce,3,consonant substituted
+M6,miss,paraattha,prata,4,consonant added/dropped
+M6,miss,landd,lnd,2,consonant added/dropped
+M6,miss,bahaana,bhahana,2,vowels + h
+M6,miss,tensions,tnshnz,4,consonant substituted
+M6,miss,doctorziya,drzia,5,consonant added/dropped
+M6,miss,quarter,quater,1,consonant added/dropped
+M6,miss,button,buton,1,consonant added/dropped
+M6,miss,meetthi,mithi,3,consonant substituted
+M6,miss,poochhaigi,pochegi,4,vowels + h
+M6,miss,identity,identy,2,consonant added/dropped
+M6,miss,bluetooth,bluetooh,1,consonant added/dropped
+M6,miss,bahnon,behno,2,consonant added/dropped
+M6,miss,karwa,krva,2,consonant substituted
+M6,miss,mathematics,mathamatic,2,consonant added/dropped
+M6,miss,cards,cardz,1,consonant substituted
+M6,miss,khaawand,khawan,2,consonant added/dropped
+M6,false positive,chili,chalai,2,vowels only
+M6,false positive,pahla,phelaye,4,vowels + h
+M6,false positive,kyaahay,khaaey,3,vowels + h
+M6,false positive,sarako,saraiky,2,vowels only
+M6,false positive,nikalna,nekalana,2,vowels only
+M6,false positive,ghadaron,ghadarain,2,vowels only
+M6,false positive,paao,paaey,2,vowels only
+M6,false positive,nahaaeeey,nha,6,vowels only
+M6,false positive,jeeli,jal,3,vowels only
+M6,false positive,khulta,khailtay,3,vowels only
+M6,false positive,binda,boondo,3,vowels only
+M6,false positive,ghumaaya,ghomo,5,vowels only
+M6,false positive,katto,katti,1,vowels only
+M6,false positive,ghairay,gahrey,3,vowels + h
+M6,false positive,shani,sohan,2,vowels only
+M6,false positive,pahla,phailay,3,vowels + h
+M6,false positive,koona,kaani,3,vowels only
+M6,false positive,jooein,jiene,4,consonant substituted
+M6,false positive,malaai,milo,4,vowels only
+M6,false positive,bauhtaan,bhaitna,5,consonant substituted
+M7,miss,father,ded,5,consonant substituted
+M7,miss,alaehi,alahe,2,vowels only
+M7,miss,jaaeingi,jayengi,2,vowels only
+M7,miss,kyoonkay,kyoki,4,consonant added/dropped
+M7,miss,haanka,haka,2,consonant added/dropped
+M7,miss,baetthak,baithak,2,consonant substituted
+M7,miss,duffer,dafar,3,consonant substituted
+M7,miss,poochhta,pochta,2,vowels + h
+M7,miss,understood,undrstud,3,vowels only
+M7,miss,ja,jaaa,2,vowels only
+M7,miss,eachother,eachodr,3,consonant substituted
+M7,miss,shuaib,shaoib,2,vowels only
+M7,miss,namoonay,nemune,5,vowels only
+M7,miss,kurreepattaakha,kuripatakha,5,consonant added/dropped
+M7,miss,shahryaar,sheharyar,3,vowels only
+M7,miss,minnaton,minton,2,consonant added/dropped
+M7,miss,chaahtay,chahatay,2,vowels + h
+M7,miss,guarantee,garntee,2,vowels only
+M7,miss,chaachaji,chchaji,2,vowels only
+M7,miss,ghaaib,gahib,2,vowels + h
+M7,false positive,those,thse,1,vowels only
+M7,false positive,patton,patoon,1,consonant substituted
+M7,false positive,pae,pape,1,consonant added/dropped
+M7,false positive,hajar,hamar,1,consonant substituted
+M7,false positive,tolo,toqo,1,consonant substituted
+M7,false positive,punch,pounch,1,vowels only
+M7,false positive,lu,mu,1,consonant substituted
+M7,false positive,prove,proce,1,consonant substituted
+M7,false positive,laija,laiya,1,consonant substituted
+M7,false positive,khaanah,thaanah,1,consonant substituted
+M7,false positive,gada,gana,1,consonant substituted
+M7,false positive,chhupay,chhupkay,1,consonant added/dropped
+M7,false positive,nam,yam,1,consonant substituted
+M7,false positive,nagar,nakar,1,consonant substituted
+M7,false positive,bannay,gannay,1,consonant substituted
+M7,false positive,um,u,1,consonant added/dropped
+M7,false positive,ani,rni,1,consonant substituted
+M7,false positive,bikhar,bikhaer,1,vowels only
+M7,false positive,dabaaey,dabaney,1,consonant substituted
+M7,false positive,rr,drr,1,consonant added/dropped

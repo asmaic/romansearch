@@ -1,0 +1,183 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{booktabs}
+\usepackage{graphicx}
+\input{../paper/generated/numbers.tex}
+\newcommand{\word}[1]{\textit{#1}}
+\definecolor{accent}{HTML}{257DE0}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+\setbeamercolor{itemize item}{fg=accent}
+
+\title{Spelling-Tolerant Search for Roman Urdu}
+\subtitle{An accuracy--efficiency study of classical string-matching algorithms}
+\author{Asma Imran \and Huda Noor \and Qurat ul Ain}
+\institute{CS-251 Design and Analysis of Algorithms, SEECS, NUST}
+\date{Fall 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{The problem: one word, many spellings}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+\item Roman Urdu has no standard spelling.
+\item The gold lexicon lists \ZindagiSpellings{} spellings of \word{zindagi}.
+\item KMP for \word{zindagi} finds \ZinExact{} of \ZinTotal{} corpus occurrences.
+\item Exact matching is correct \emph{and} misses a third of the uses of this word.
+\end{itemize}
+\column{0.5\textwidth}
+\scriptsize
+\resizebox{\linewidth}{!}{\input{../paper/generated/tab_zindagi.tex}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Research questions}
+\begin{enumerate}
+\item[RQ1] How many spelling variants do exact matchers (Naive, KMP, Rabin--Karp) miss?
+\item[RQ2] How much does linear-time \textbf{normalization} recover?
+\item[RQ3] How does \textbf{edit-distance DP} (Levenshtein, Sellers) compare?
+\item[RQ4] Which method gives the best accuracy for its cost?
+\item[RQ5] Do Rabin--Karp collisions differ on Roman Urdu vs English?
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Data and protocol}
+\begin{itemize}
+\item \textbf{Ground truth}: Khan \& Karim (2012) gold lexicon, \NGroups{} words with
+their spellings (\NGoldPairs{} pairs).
+\item Split by word: 30\% \textbf{dev} (all design choices), 70\% \textbf{test} (all reported numbers), seed 42.
+\item \textbf{E1}: \NQueries{} test queries, each method runs over all \NTestSpell{} test spellings ($n=\TestText$).
+\item \textbf{E1b}: real text, \CorpusMsgs{} messages, \CorpusTokens{} tokens.
+\item Precision, recall, F1 (macro), 95\% bootstrap intervals.
+\item Timing: median of 5 runs, \MachineCPU, CPython \MachinePython.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Nine methods built from course algorithms}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Method & Idea & Time per query \\
+\midrule
+M1--M3 Naive / KMP / Rabin--Karp & exact whole word & $O(nm)$ / $O(n{+}m)$ / $O(n{+}m)$ exp. \\
+M4 Soundex + KMP & phonetic code & $O(n{+}m)$ \\
+M5 Phonetic rules + KMP & greedy rewrite rules & $O(n{+}m)$ \\
+M6 Skeleton + KMP & drop inner vowels & $O(n{+}m)$ \\
+M7 Word edit-distance DP & $\mathrm{ed}(w,P)\le k$ & $O(nm)$ \\
+M8 Sellers' search & approximate substring & $O(nm)$ \\
+M9 Phonetic + edit DP & hybrid & $O(nm)$ \\
+\bottomrule
+\end{tabular}}
+\vspace{1em}
+\begin{itemize}
+\item Course topics: string matching, DP and recurrences, greedy choice, amortized and expected-time analysis.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Normalization: two greedy steps}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\begin{itemize}
+\item \textbf{Rewrite pass}: longest pattern first, left to right, never revised: $O(n)$ for the whole text.
+\item \textbf{Rule selection}: greedy forward selection on \emph{dev} only; stop when the gain is below 0.5 F1 points.
+\end{itemize}
+\column{0.58\textwidth}
+\scriptsize
+\resizebox{\linewidth}{!}{\input{../paper/generated/tab_ablation.tex}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Accuracy on the held-out test split}
+\centering
+\resizebox{\textwidth}{!}{\input{../paper/generated/tab_accuracy.tex}}
+\vspace{0.6em}
+\begin{itemize}\small
+\item Phonetic + KMP has the best F1: \StdMFiveFOne{} vs \StdMSevenFOne{} for edit-distance DP
+(paired difference \DiffMFiveMSeven{}, CI [\DiffMFiveMSevenLo, \DiffMFiveMSevenHi]).
+\item Short words break edit distance: precision \ShortPMSeven{} for $m\le4$
+(\KalNeighbours{} words within one edit of \word{kal}).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Real text: why precision drops}
+\begin{itemize}
+\item Exact search finds \CorpMOneMThreeR{} of real occurrences; phonetic + KMP finds \CorpMFiveR.
+\item Per-query precision \CorpMFivePmacro, but occurrence-weighted only \CorpMFiveP:
+the ten worst queries cause \CorpMFiveTopTenFP\% of false-positive occurrences.
+\item Very frequent short words collide: \word{ki}/\word{ke} under e$\to$i, \word{too}/\word{to}.
+\item Edit distance is far worse here (P$_\mathrm{occ}$ \CorpMSevenP).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Runtime vs theory}
+\includegraphics[width=\textwidth]{../paper/figures/runtime_vs_m.pdf}
+\small
+\begin{itemize}
+\item Natural text: Naive $\approx$ KMP (\NaiveCompsPerShift{} comparisons per shift); DP grows with $m$.
+\item Adversarial $T=a^n$: Naive grows $\times$\AdvMisNaiveRatio{} from $m=3$ to 15, KMP stays flat.
+\item Rabin--Karp verification runs in C: its $\Theta(nm)$ shows only at large $m$ (\BigRabinKarpLo{}\,s $\to$ \BigRabinKarpHi{}\,s).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Growth in text length $n$}
+\includegraphics[width=\textwidth]{../paper/figures/runtime_vs_n.pdf}
+\small
+With $m$ fixed every method is linear in $n$ (log--log slopes \SlopeMin--\SlopeMax); the $O(nm)$ methods pay a factor $\propto m$.
+\end{frame}
+
+\begin{frame}{Accuracy vs cost: the recommendation}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{../paper/figures/pareto.pdf}
+\column{0.5\textwidth}
+\begin{itemize}\small
+\item Phonetic + KMP: best F1 and \QPhoneticKMP{}\,ms per query.
+\item Edit-distance DP: \SpeedupDP$\times$ slower \emph{and} less accurate.
+\item \textbf{Use}: normalize once in $O(n)$, then KMP in $O(n+m)$.
+\item High recall needed? Skeleton key, still linear.
+\item Avoid Soundex and Sellers for word search.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{RQ5: Rabin--Karp collisions, and the hypotheses}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\scriptsize
+\resizebox{\linewidth}{!}{\input{../paper/generated/tab_spurious.tex}}
+
+\vspace{0.5em}
+\small Spurious hits follow windows$/q$ in both languages: no language effect.
+\column{0.5\textwidth}
+\small
+\begin{itemize}
+\item H1 exact recall $<$ 40\%: spellings yes (\StdMOneMThreeR), occurrences no (\CorpMOneMThreeR).
+\item H2 normalization $\approx$ DP recall, much cheaper: yes.
+\item H3 DP: top recall, poor short-word precision: partly (short-word P \ShortPMSeven; lossy keys recall more).
+\item H4 runtimes follow theory: yes (constant-factor caveat).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{Limitations and future work}
+\begin{itemize}
+\item One gold lexicon (SMS-based), incomplete and partly noisy.
+\item Real-text precision is judged only on the \CorpusGoldCoverage\% of tokens in the lexicon.
+\item CPython timings: absolute times vary by language, growth rates do not.
+\item Next: bit-parallel DP (Myers 1999), learned normalization, phrase queries.
+\end{itemize}
+\vspace{1.5em}
+\centering
+\Large Thank you. Questions?
+\end{frame}
+
+\end{document}

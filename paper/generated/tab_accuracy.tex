@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Lexicon text, std queries} & \multicolumn{2}{c}{var queries} & \multicolumn{3}{c}{Real corpus (E1b)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(l){8-10}
+Method & P & R & F1 & 95\% CI & F1 & 95\% CI & R$_\mathrm{occ}$ & P$_\mathrm{occ}$ & $\overline{\mathrm{P}}$ \\
+\midrule
+M1--M3 Exact (Naive/KMP/RK) & \textbf{1.000} & 0.376 & 0.530 & [0.522, 0.537] & 0.530 & [0.522, 0.537] & 0.548 & 1.000 & 1.000 \\
+M4 Soundex + KMP & 0.179 & \textbf{0.925} & 0.241 & [0.229, 0.251] & 0.234 & [0.223, 0.245] & 0.949 & 0.034 & 0.170 \\
+M5 Phonetic + KMP & 0.904 & 0.609 & \textbf{0.671} & [0.661, 0.681] & \textbf{0.653} & [0.643, 0.663] & 0.746 & 0.524 & 0.863 \\
+M6 Skeleton + KMP & 0.606 & 0.737 & 0.554 & [0.542, 0.567] & 0.536 & [0.523, 0.550] & 0.874 & 0.113 & 0.516 \\
+M7 Word edit DP & 0.660 & 0.652 & 0.573 & [0.562, 0.583] & 0.557 & [0.546, 0.569] & 0.811 & 0.092 & 0.545 \\
+M8 Sellers DP & 0.481 & 0.670 & 0.427 & [0.415, 0.441] & 0.388 & [0.373, 0.403] & -- & -- & -- \\
+M9 Phonetic + edit DP & 0.482 & 0.870 & 0.505 & [0.490, 0.521] & 0.479 & [0.465, 0.494] & 0.933 & 0.030 & 0.353 \\
+\bottomrule
+\end{tabular}

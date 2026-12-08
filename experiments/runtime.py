@@ -2,6 +2,7 @@
 
 E2  runtime vs text length n (corpus prefixes), fixed pattern
 E3  runtime vs pattern length m on natural text, plus adversarial inputs
+E3b Rabin-Karp's verification cost on T = a^n, P = a^m for large m
 E6  per-query time of every method on the test lexicon text (x-axis of the Pareto plot)
 E7  Rabin-Karp spurious hits on Roman Urdu vs English for several moduli q
 
@@ -104,6 +105,21 @@ def e3():
     write_csv("e3_runtime_vs_m.csv", ["input", "m", "pattern", "n_chars", "method", "seconds"], rows)
 
 
+def e3b():
+    """Rabin-Karp verifies a hash hit with one slice comparison, which CPython runs
+    in C; its Theta(m) cost per window only shows for large m. T = a^n, P = a^m:
+    every window is a valid match, so every window is verified."""
+    n = 200_000
+    T = "a" * n
+    rows = []
+    for m in (16, 64, 256, 1024, 4096, 16384):
+        P = "a" * m
+        for name, f in (("KMP", kmp_search), ("Rabin-Karp", rabin_karp_search)):
+            rows.append((m, n, name, median_time(lambda: f(T, P), reps=3)))
+        print("E3b", m, flush=True)
+    write_csv("e3b_large_m.csv", ["m", "n_chars", "method", "seconds"], rows)
+
+
 def e6(n_queries=20):
     test = load_groups("test")
     tokens = sorted(w for ws in test.values() for w in ws)
@@ -158,6 +174,6 @@ def machine():
 
 if __name__ == "__main__":
     machine()
-    todo = sys.argv[1:] or ["e7", "e3", "e6", "e2"]
+    todo = sys.argv[1:] or ["e7", "e3", "e3b", "e6", "e2"]
     for name in todo:
         globals()[name]()
