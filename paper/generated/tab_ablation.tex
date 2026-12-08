@@ -1,0 +1,17 @@
+\begin{tabular}{@{}rlccc@{}}
+\toprule
+Step & Rule added (greedy pass) & P & R & F1 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Phonetic preset}} \\
+0 & none (exact match) & 1.000 & 0.376 & 0.529 \\
+1 & collapse letter runs (\word{nahiii}$\to$\word{nahi}) & 0.989 & 0.498 & 0.627 \\
+2 & word-final \texttt{ay/ae/ai/ey/ei}$\to$\texttt{e}, \texttt{y/ee}$\to$\texttt{i} & 0.983 & 0.523 & 0.645 \\
+3 & \texttt{e}$\to$\texttt{i} & 0.970 & 0.559 & 0.667 \\
+4 & \texttt{o}$\to$\texttt{u} & 0.967 & 0.580 & 0.680 \\
+5 & \texttt{ee/ii}$\to$\texttt{i}, \texttt{oo/uu}$\to$\texttt{u}, \texttt{aa}$\to$\texttt{a} & 0.964 & 0.591 & 0.688 \\
+6 & \texttt{z/x}$\to$\texttt{s} & 0.961 & 0.603 & 0.695 \\
+\multicolumn{5}{@{}l}{\emph{Skeleton preset}} \\
+0 & none (exact match) & 1.000 & 0.376 & 0.529 \\
+1 & delete vowels after the first letter & 0.723 & 0.736 & 0.641 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,10 @@
+{
+ "gold_entries_dropped_nonalpha": 6425,
+ "dev_groups": 6392,
+ "test_groups": 14915,
+ "dev_spellings": 22913,
+ "test_spellings": 53038,
+ "corpus_messages": 133724,
+ "corpus_chars": 8869901,
+ "english_chars": 693102
+}
