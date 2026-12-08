@@ -34,8 +34,8 @@ romansearch/        algorithms, written from scratch (no library string search)
   search.py         whole-word search over a text, maps hits back to tokens
 scripts/get_data.py download raw data, build dev/test split (seed 42) and clean corpus
 experiments/
-  accuracy.py       E5 rule selection, E4 threshold k, E1 accuracy, E1b real-corpus check, E8 errors
-  runtime.py        E2 time vs n, E3 time vs m (+ adversarial inputs), E6 per-query time, E7 RK collisions
+  accuracy.py       E5 rule selection, E4 threshold k, E1 accuracy (+ E8 errors), E1b real corpus, E1c text size
+  runtime.py        E2 time vs n, E3/E3b time vs m (+ adversarial inputs), E6 per-query time, E7 RK collisions
   figures.py        paper figures -> paper/figures/
   tables.py         LaTeX tables and numbers -> paper/generated/
 tests/              unit tests against the standard library and brute-force references
@@ -55,7 +55,7 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
 Single steps: `python scripts/get_data.py`, `python -m unittest discover tests`,
-`python experiments/accuracy.py [e5 e4a e1 e1b]`, `python experiments/runtime.py [e7 e3 e6 e2]`.
+`python experiments/accuracy.py [e5 e4a e1 e1b e1c]`, `python experiments/runtime.py [e7 e3 e3b e6 e2]`.
 
 Demo:
 
@@ -68,12 +68,12 @@ python demo/search.py zindagi --method skeleton
 ## Data
 
 Raw data is downloaded by `scripts/get_data.py` from the original sources and is
-not redistributed here (`data/raw/SHA256SUMS.json` records the files we used).
+not redistributed here (`data/raw/SHA256SUMS.json` records the checksums of the files we used).
 
 | Data | Use | Source |
 |---|---|---|
 | Roman Urdu gold standard of lexical variations (Khan & Karim, 2012), as released with Khan et al. (2022) | ground truth: 61,069 variant to standard-form pairs | github.com/abdulrafae/normalization |
-| RomanUrdu-NLP-Sentiment-Corpus (M. K. Ahmad, 2026), Apache-2.0 | real text: 134,052 messages | huggingface.co/datasets/Inferencelab/RomanUrdu-NLP-Sentiment-Corpus |
+| RomanUrdu-NLP-Sentiment-Corpus (M. K. Ahmad, 2026), Apache-2.0 | real text: 134,053 rows (133,724 non-empty after cleaning) | huggingface.co/datasets/Inferencelab/RomanUrdu-NLP-Sentiment-Corpus |
 | *Pride and Prejudice*, Project Gutenberg eBook #1342 | English control text for Rabin-Karp collisions | gutenberg.org |
 
 Processing: gold entries containing characters other than a-z are dropped (the

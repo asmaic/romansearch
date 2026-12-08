@@ -1,5 +1,6 @@
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/SHA256SUMS.json
 data/processed/*
 !data/processed/stats.json
 __pycache__/

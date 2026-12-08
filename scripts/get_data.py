@@ -25,7 +25,7 @@ SOURCES = {
     "khan_gold_standard_urdu.txt":
         "https://raw.githubusercontent.com/abdulrafae/normalization/master/"
         "Experiments%20%26%20Evaluation/Input%20Files/Gold%20Standard_urdu.txt",
-    # M. K. Ahmad, RomanUrdu-NLP-Sentiment-Corpus (Apache-2.0), 134,052 messages
+    # M. K. Ahmad, RomanUrdu-NLP-Sentiment-Corpus (Apache-2.0)
     "inferencelab_corpus.csv":
         "https://huggingface.co/datasets/Inferencelab/RomanUrdu-NLP-Sentiment-Corpus/"
         "resolve/main/RomanUrdu_NLP_Sentiment-Corpus.csv",
@@ -77,14 +77,15 @@ def build_groups():
 def clean_corpus():
     import csv
     csv.field_size_limit(sys.maxsize)
-    lines = []
+    lines, rows = [], 0
     with open(RAW / "inferencelab_corpus.csv", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
+            rows += 1
             msg = " ".join(re.sub("[^a-z0-9]+", " ", row["message"].lower()).split())
             if msg:
                 lines.append(msg)
     (OUT / "corpus_clean.txt").write_text("\n".join(lines) + "\n")
-    return lines
+    return lines, rows
 
 
 def clean_english():
@@ -99,12 +100,13 @@ if __name__ == "__main__":
     download()
     OUT.mkdir(parents=True, exist_ok=True)
     dropped, split = build_groups()
-    lines = clean_corpus()
+    lines, rows = clean_corpus()
     eng = clean_english()
     stats = {
         "gold_entries_dropped_nonalpha": dropped,
         **{f"{k}_groups": len(v) for k, v in split.items()},
         **{f"{k}_spellings": sum(map(len, v.values())) for k, v in split.items()},
+        "corpus_rows": rows,
         "corpus_messages": len(lines),
         "corpus_chars": sum(map(len, lines)) + len(lines),
         "english_chars": len(eng),

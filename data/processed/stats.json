@@ -4,6 +4,7 @@
  "test_groups": 14915,
  "dev_spellings": 22913,
  "test_spellings": 53038,
+ "corpus_rows": 134053,
  "corpus_messages": 133724,
  "corpus_chars": 8869901,
  "english_chars": 693102

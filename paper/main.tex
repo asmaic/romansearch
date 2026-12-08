@@ -358,7 +358,7 @@ Rabin--Karp as with KMP. Both checks held for all queries.
 \textbf{Real-text check (E1b).} The lexicon text weights every spelling
 equally, while real text is dominated by frequent spellings. We therefore also
 search the RomanUrdu-NLP-Sentiment-Corpus~\cite{corpus} (Apache-2.0), which
-contains 134{,}052 chat and social-media messages. We lower-case it, keep only
+has \CorpusRows{} rows of chat and social-media messages in the release we downloaded. We lower-case it, keep only
 \texttt{a}--\texttt{z}, digits and spaces, and drop empty messages. This leaves
 \CorpusMsgs{} messages, \CorpusChars{} characters and \CorpusTokens{} word
 tokens. \CorpusGoldCoverage\% of the tokens are spellings in the gold lexicon. For

@@ -65,6 +65,7 @@ def data_stats():
     macro("NTestGroups", intc(st["test_groups"]))
     macro("NDevSpell", intc(st["dev_spellings"]))
     macro("NTestSpell", intc(st["test_spellings"]))
+    macro("CorpusRows", intc(st["corpus_rows"]))
     macro("CorpusMsgs", intc(st["corpus_messages"]))
     macro("CorpusChars", intc(st["corpus_chars"]))
     macro("CorpusTokens", intc(tok))
